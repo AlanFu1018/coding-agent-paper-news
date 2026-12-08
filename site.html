@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent 論文晨讀｜每日專刊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --newsprint: #F6F3EC;
+      --paper-hi: #FAF8F3;
+      --ink: #141413;
+      --muted: #57534E;
+      --rule: #C8C2B6;
+      --rule-dark: #141413;
+      --crimson: #8C1D18;
+      --highlight: rgba(217, 155, 38, 0.22);
+
+      --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+      --font-sans: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px 16px 56px;
+      background: var(--newsprint);
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: 16px;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .broadsheet {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    /* Classic Newspaper Masthead */
+    .masthead {
+      text-align: center;
+      padding-bottom: 12px;
+    }
+
+    .masthead-kicker {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .masthead h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    /* Double-ruled Dateline Bar */
+    .dateline-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      padding: 8px 0;
+      margin: 10px 0 22px;
+      border-top: 3px solid var(--rule-dark);
+      border-bottom: 1px solid var(--rule-dark);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+    }
+
+    .dateline-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .edition-tag {
+      color: var(--crimson);
+      font-weight: 700;
+    }
+
+    .dateline-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .dateline-controls input,
+    .dateline-controls select {
+      padding: 4px 10px;
+      border: 1px solid var(--rule);
+      border-radius: 0;
+      background: var(--paper-hi);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+    }
+
+    .dateline-controls input:focus,
+    .dateline-controls select:focus {
+      outline: 2px solid var(--ink);
+      outline-offset: 0;
+    }
+
+    /* Lead Headline Block */
+    .lead-header {
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 2px solid var(--rule-dark);
+    }
+
+    .story-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      margin-bottom: 10px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+    }
+
+    .topic-stamp {
+      background: var(--crimson);
+      color: #FAF8F3;
+      padding: 2px 8px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .issue-date {
+      font-family: var(--font-mono);
+      color: var(--muted);
+    }
+
+    .original-link {
+      margin-left: auto;
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 600;
+    }
+
+    .original-link:hover {
+      color: var(--crimson);
+    }
+
+    .headline {
+      margin: 0 0 12px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 3vw, 2.35rem);
+      font-weight: 900;
+      line-height: 1.24;
+      letter-spacing: -0.01em;
+    }
+
+    .deck {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 500;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    /* Broadsheet Multi-Column Grid */
+    .paper-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2.15fr) minmax(260px, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .main-columns {
+      padding-right: 28px;
+      border-right: 1px solid var(--rule);
+    }
+
+    .two-col-prose {
+      column-count: 2;
+      column-gap: 26px;
+      column-rule: 1px solid var(--rule);
+    }
+
+    .story-section {
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .story-section:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .section-head {
+      margin: 0 0 10px;
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      border-bottom: 1px solid var(--rule-dark);
+      padding-bottom: 4px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .prose p {
+      margin: 0 0 11px;
+      text-align: justify;
+    }
+
+    .prose p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Classic Newspaper Drop Cap on first paragraph */
+    .drop-cap p:first-child::first-letter {
+      float: left;
+      font-family: var(--font-serif);
+      font-size: 3.1rem;
+      font-weight: 900;
+      line-height: 0.9;
+      padding: 4px 8px 0 0;
+      color: var(--crimson);
+    }
+
+    /* Keyword & Editorial Highlights */
+    mark.hl {
+      background: var(--highlight);
+      color: var(--ink);
+      padding: 0 3px;
+      font-weight: 600;
+    }
+
+    strong.kw {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    span.term-hit {
+      font-weight: 600;
+      color: var(--crimson);
+      border-bottom: 1.5px dotted var(--crimson);
+    }
+
+    ol.method-steps {
+      margin: 0;
+      padding-left: 20px;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    ol.method-steps li {
+      margin-bottom: 8px;
+    }
+
+    ol.method-steps li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Right Side Column (Sidebar) */
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .clip-box {
+      background: var(--paper-hi);
+      border: 2px solid var(--rule-dark);
+      padding: 16px 18px;
+    }
+
+    .clip-box .section-head {
+      border-bottom-color: var(--crimson);
+      color: var(--crimson);
+    }
+
+    .clip-box .prose p {
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      line-height: 1.65;
+      text-align: left;
+    }
+
+    .terms-list {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .term-entry {
+      padding-bottom: 10px;
+      border-bottom: 1px dotted var(--rule);
+    }
+
+    .term-entry:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .term-entry dt {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .term-entry dd {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .archive-list {
+      display: flex;
+      flex-direction: column;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .issue-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      width: 100%;
+      text-align: left;
+      padding: 8px 6px;
+      border: none;
+      border-bottom: 1px solid var(--rule);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      cursor: pointer;
+    }
+
+    .issue-btn:hover {
+      background: var(--paper-hi);
+    }
+
+    .issue-btn.active {
+      background: var(--paper-hi);
+      border-left: 3px solid var(--crimson);
+      padding-left: 9px;
+    }
+
+    .issue-btn .i-date {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .issue-btn.active .i-date {
+      color: var(--crimson);
+      font-weight: 600;
+    }
+
+    .issue-btn .i-title {
+      font-size: 0.84rem;
+      font-weight: 500;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .sources-list {
+      margin: 0;
+      padding-left: 18px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+    }
+
+    .sources-list li {
+      margin-bottom: 4px;
+    }
+
+    .sources-list a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .sources-list a:hover {
+      color: var(--crimson);
+    }
+
+    .status-box {
+      padding: 56px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    @media (max-width: 860px) {
+      .paper-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .main-columns {
+        padding-right: 0;
+        border-right: none;
+      }
+
+      .two-col-prose {
+        column-count: 1;
+      }
+
+      .original-link {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="broadsheet">
+    <header class="masthead">
+      <div class="masthead-kicker">LLM ASSISTANCE IN PROGRAMMING · DAILY DIGEST</div>
+      <h1>Agent 論文晨讀</h1>
+    </header>
+
+    <div class="dateline-bar">
+      <div class="dateline-info">
+        <span class="edition-tag">每日晨報</span>
+        <span id="datelineCount">收錄 0 篇</span>
+        <span id="datelineCurrent"></span>
+      </div>
+      <div class="dateline-controls">
+        <input type="search" id="searchInput" placeholder="檢索標題或關鍵字" aria-label="檢索論文" />
+        <select id="topicFilter" aria-label="依子主題篩選">
+          <option value="">全部版面</option>
+        </select>
+      </div>
+    </div>
+
+    <main id="content">
+      <div class="status-box">正在從 Google Sheets 排版載入今日晨報⋯</div>
+    </main>
+  </div>
+
+  <script>
+    const SHEET_ID = "1peay7To3pkpRNd2JK_n9KyB0d4mEF98HEK7sYh3Ar08";
+    const SHEET_NAME = "papers";
+    const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
+
+    let allPapers = [];
+    let selectedDate = null;
+
+    function formatCell(cell) {
+      if (!cell) return "";
+      if (cell.f) return String(cell.f).trim();
+      if (cell.v === null || cell.v === undefined) return "";
+      const val = String(cell.v);
+      const m = val.match(/^Date\((\d+),(\d+),(\d+)\)$/);
+      if (m) {
+        const y = m[1];
+        const mo = String(Number(m[2]) + 1).padStart(2, "0");
+        const d = String(Number(m[3])).padStart(2, "0");
+        return `${y}-${mo}-${d}`;
+      }
+      return val.trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    // Extract keywords from the paper's terms list for auto-highlighting
+    function extractTermKeywords(termsPairs) {
+      const keywords = new Set();
+      termsPairs.forEach(t => {
+        const raw = t.left || "";
+        // Match text before parenthesis, e.g. "Code Review" from "Code Review（程式碼審查）"
+        const mainPart = raw.replace(/（.*?）|\(.*?\)/g, "").trim();
+        mainPart.split("/").forEach(part => {
+          const clean = part.trim();
+          if (clean.length >= 2) keywords.add(clean);
+        });
+        // Also match Chinese explanation inside parenthesis if >= 2 chars
+        const parenMatch = raw.match(/[（(]([^）)]+)[）)]/);
+        if (parenMatch && parenMatch[1].trim().length >= 2) {
+          keywords.add(parenMatch[1].trim());
+        }
+      });
+      // Sort longest first so longer phrases match before shorter substrings
+      return [...keywords].sort((a, b) => b.length - a.length);
+    }
+
+    // Format inline text: supports ==highlight==, **bold**, and auto-highlights terms
+    function formatRichText(text, termKeywords = []) {
+      let html = escapeHtml(text);
+
+      // 1. Explicit ==highlight==
+      html = html.replace(/==(.+?)==/g, '<mark class="hl">$1</mark>');
+
+      // 2. Explicit **bold**
+      html = html.replace(/\*\*(.+?)\*\*/g, '<strong class="kw">$1</strong>');
+
+      // 3. Auto-highlight terms only in plain text segments outside HTML tags
+      if (termKeywords.length) {
+        const pattern = new RegExp(`(${termKeywords.map(escapeRegex).join("|")})`, "gi");
+        html = html.split(/(<[^>]+>)/g).map(segment => {
+          if (segment.startsWith("<")) return segment;
+          return segment.replace(pattern, '<span class="term-hit">$1</span>');
+        }).join("");
+      }
+
+      return html;
+    }
+
+    function renderParagraphs(text, termKeywords = []) {
+      return text
+        .split(/\n\s*\n/)
+        .map(p => p.trim())
+        .filter(Boolean)
+        .map(p => `<p>${formatRichText(p, termKeywords).replace(/\n/g, "<br>")}</p>`)
+        .join("");
+    }
+
+    function parseMethod(text) {
+      return text
+        .split("\n")
+        .map(line => line.trim().replace(/^\d+\.\s*/, ""))
+        .filter(Boolean);
+    }
+
+    function parsePairs(text) {
+      return text
+        .split("\n")
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map(line => {
+          const idx = line.indexOf("|");
+          if (idx === -1) return { left: line, right: "" };
+          return {
+            left: line.slice(0, idx).trim(),
+            right: line.slice(idx + 1).trim()
+          };
+        });
+    }
+
+    function getFilteredPapers() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const topic = document.getElementById("topicFilter").value;
+      return allPapers.filter(p => {
+        if (topic && p.topic !== topic) return false;
+        if (!q) return true;
+        return [p.title, p.tagline, p.topic, p.problem, p.why, p.terms]
+          .join(" ")
+          .toLowerCase()
+          .includes(q);
+      });
+    }
+
+    function render() {
+      const filtered = getFilteredPapers();
+      const contentEl = document.getElementById("content");
+      document.getElementById("datelineCount").textContent = `收錄 ${filtered.length} 篇`;
+
+      if (!filtered.length) {
+        document.getElementById("datelineCurrent").textContent = "";
+        contentEl.innerHTML = `<div class="status-box">查無符合條件的期數，請清除關鍵字或切換版面。</div>`;
+        return;
+      }
+
+      if (!selectedDate || !filtered.some(p => p.date === selectedDate)) {
+        selectedDate = filtered[0].date;
+      }
+
+      const p = filtered.find(item => item.date === selectedDate) || filtered[0];
+      document.getElementById("datelineCurrent").textContent = `本期日期：${p.date}`;
+
+      const methods = parseMethod(p.method);
+      const terms = parsePairs(p.terms);
+      const sources = parsePairs(p.sources);
+      const termKeywords = extractTermKeywords(terms);
+
+      const archiveButtons = filtered
+        .map(item => `
+          <button class="issue-btn ${item.date === selectedDate ? "active" : ""}" data-date="${escapeHtml(item.date)}">
+            <span class="i-date">${escapeHtml(item.date)} · ${escapeHtml(item.topic)}</span>
+            <span class="i-title">${escapeHtml(item.title)}</span>
+          </button>`)
+        .join("");
+
+      contentEl.innerHTML = `
+        <article id="d${escapeHtml(p.date)}">
+          <div class="lead-header">
+            <div class="story-meta">
+              <span class="topic-stamp">${escapeHtml(p.topic)}</span>
+              <span class="issue-date">${escapeHtml(p.date)}</span>
+              ${p.url ? `<a class="original-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">${p.arxiv ? `原文 arXiv:${escapeHtml(p.arxiv)}` : "閱讀論文原頁"}</a>` : ""}
+            </div>
+            <h2 class="headline">${escapeHtml(p.title)}</h2>
+            <p class="deck">${formatRichText(p.tagline, termKeywords)}</p>
+          </div>
+
+          <div class="paper-grid">
+            <div class="main-columns">
+              <section class="story-section">
+                <h3 class="section-head"><span>一、想解決什麼問題</span></h3>
+                <div class="prose two-col-prose drop-cap">${renderParagraphs(p.problem, termKeywords)}</div>
+              </section>
+
+              <section class="story-section">
+                <h3 class="section-head"><span>二、核心方法與流程</span></h3>
+                <ol class="method-steps">
+                  ${methods.map(m => `<li>${formatRichText(m, termKeywords)}</li>`).join("")}
+                </ol>
+              </section>
+
+              <section class="story-section">
+                <h3 class="section-head"><span>三、實驗結果</span></h3>
+                <div class="prose two-col-prose">${renderParagraphs(p.results, termKeywords)}</div>
+              </section>
+
+              <section class="story-section">
+                <h3 class="section-head"><span>四、為什麼重要＆研究切入點</span></h3>
+                <div class="prose two-col-prose">${renderParagraphs(p.why, termKeywords)}</div>
+              </section>
+            </div>
+
+            <aside class="side-column">
+              <section class="clip-box">
+                <h3 class="section-head"><span>編輯室動手試試（Try It）</span></h3>
+                <div class="prose">${renderParagraphs(p.tryit, termKeywords)}</div>
+              </section>
+
+              ${terms.length ? `
+              <section>
+                <h3 class="section-head"><span>關鍵術語辭典</span></h3>
+                <dl class="terms-list">
+                  ${terms.map(t => `
+                    <div class="term-entry">
+                      <dt>${escapeHtml(t.left)}</dt>
+                      <dd>${escapeHtml(t.right)}</dd>
+                    </div>`).join("")}
+                </dl>
+              </section>` : ""}
+
+              <section>
+                <h3 class="section-head"><span>過往期數索引</span></h3>
+                <div class="archive-list">${archiveButtons}</div>
+              </section>
+
+              ${sources.length ? `
+              <section>
+                <h3 class="section-head"><span>參考來源</span></h3>
+                <ul class="sources-list">
+                  ${sources.map(s => `<li><a href="${escapeHtml(s.right || s.left)}" target="_blank" rel="noopener">${escapeHtml(s.left)}</a></li>`).join("")}
+                </ul>
+              </section>` : ""}
+            </aside>
+          </div>
+        </article>
+      `;
+
+      contentEl.querySelectorAll(".issue-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedDate = btn.dataset.date;
+          history.replaceState(null, "", `#d${selectedDate}`);
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    async function loadPapers() {
+      try {
+        const res = await fetch(GVIZ_URL);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const jsonStr = text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1);
+        const data = JSON.parse(jsonStr);
+        const cols = data.table.cols.map(c => (c.label || c.id || "").trim().toLowerCase());
+        const rows = data.table.rows || [];
+
+        let headers = cols;
+        let startIndex = 0;
+        if (rows.length && formatCell(rows[0].c[0]).toLowerCase() === "date") {
+          headers = rows[0].c.map(c => formatCell(c).toLowerCase());
+          startIndex = 1;
+        }
+
+        allPapers = rows.slice(startIndex).map(r => {
+          const obj = {};
+          headers.forEach((h, i) => {
+            if (h) obj[h] = formatCell(r.c[i]);
+          });
+          return obj;
+        }).filter(p => p.date && p.title);
+
+        allPapers.sort((a, b) => b.date.localeCompare(a.date));
+
+        const topics = [...new Set(allPapers.map(p => p.topic).filter(Boolean))];
+        const topicFilter = document.getElementById("topicFilter");
+        topics.forEach(t => {
+          const opt = document.createElement("option");
+          opt.value = t;
+          opt.textContent = t;
+          topicFilter.appendChild(opt);
+        });
+
+        const hashMatch = window.location.hash.match(/^#d(\d{4}-\d{2}-\d{2})$/);
+        if (hashMatch) selectedDate = hashMatch[1];
+
+        document.getElementById("searchInput").addEventListener("input", render);
+        topicFilter.addEventListener("change", render);
+        render();
+      } catch (err) {
+        document.getElementById("content").innerHTML = `
+          <div class="status-box">
+            無法讀取 Google Sheets 資料，請確認試算表已開啟「知道連結的任何人均可檢視」（${escapeHtml(err.message)}）。
+          </div>`;
+      }
+    }
+
+    loadPapers();
+  </script>
+</body>
+</html>
